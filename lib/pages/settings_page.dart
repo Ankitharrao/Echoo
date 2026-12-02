@@ -4,6 +4,7 @@ import '../models/user_profile.dart';
 import '../services/profile_store.dart';
 import '../services/speech_service.dart';
 import '../widgets/profile_form.dart';
+import 'manage_cards_page.dart';
 
 /// Caregiver settings: voice (language, speed, pitch) and the child's profile.
 ///
@@ -125,6 +126,23 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: const Icon(Icons.volume_up),
               label: const Text('Test voice'),
               onPressed: () => _speech.speak('Hello ${widget.profile.name}'),
+            ),
+          ),
+          const Divider(height: 48),
+          Text('Picture cards', style: headingStyle),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.add_a_photo, color: Colors.blueAccent),
+            title: const Text('Photo cards'),
+            subtitle: const Text(
+                'Add your own photos and cards, or replace pictures'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ManageCardsPage(profile: widget.profile),
+              ),
             ),
           ),
           const Divider(height: 48),

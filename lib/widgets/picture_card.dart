@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../models/category.dart';
+import 'card_image.dart';
 
 /// A full-screen picture card: big image, big label, and Yes / No buttons.
 ///
@@ -89,13 +90,7 @@ class PictureCard extends StatelessWidget {
           : {CustomSemanticsAction(label: 'Open ${item.label}'): onOpen!},
       child: GestureDetector(
         onTap: () => onSpeak(item.label),
-        child: Center(
-          child: Image.asset(
-            item.image,
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
-          ),
-        ),
+        child: Center(child: CardImage(item)),
       ),
     );
   }

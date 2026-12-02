@@ -153,8 +153,7 @@ void main() {
     testWidgets('rejects an out-of-range age', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: Registration()));
 
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Age'), '40');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Age'), '40');
       await tester.ensureVisible(find.text('Start'));
       await tester.tap(find.text('Start'));
       await tester.pump();

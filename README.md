@@ -23,6 +23,7 @@
   - The app greets the child by name with a spoken "Hello" and an animation.
   - The **Periods** category only appears for girls older than 10.
 - **Remembers the child.** Profile data is stored on the device, so registration only happens once. The logout button in the app bar clears it.
+- **Your own photo cards.** In settings, caregivers can add new cards with a photo from the camera or gallery (for example the child's real mum, their school or their favourite snack), or replace any built-in picture with their own photo. The Yes / No sentences are filled in automatically from the category and can be edited.
 - **Caregiver settings.** The gear icon on the home screen opens settings, where you can change the voice language (English India/US/UK, Hindi, Kannada), speaking speed and pitch, and edit the child's name, age and gender without logging out.
 
 ## Categories
@@ -73,6 +74,8 @@ When the app starts, it checks for a saved profile. If one exists, it opens the 
 |---------|----------|
 | [`flutter_tts`](https://pub.dev/packages/flutter_tts) | Text-to-speech |
 | [`shared_preferences`](https://pub.dev/packages/shared_preferences) | Storing the child's profile and voice settings on the device |
+| [`image_picker`](https://pub.dev/packages/image_picker) | Taking or choosing photos for caregiver cards |
+| [`path_provider`](https://pub.dev/packages/path_provider) | Storing caregiver photos in the app's own folder |
 | [`lottie`](https://pub.dev/packages/lottie) | Greeting animation on the home screen |
 | [`google_fonts`](https://pub.dev/packages/google_fonts) | Lato font |
 
@@ -121,15 +124,19 @@ lib/
 │   └── user_profile.dart        # The child's name, age and gender
 ├── services/
 │   ├── speech_service.dart      # Single shared text-to-speech engine + voice settings
+│   ├── custom_card_store.dart   # Caregiver photo cards and replacement photos
 │   └── profile_store.dart       # Saves/loads the child's profile
 ├── pages/
 │   ├── welcome_page.dart        # Splash / welcome screen
 │   ├── registration.dart        # First-time profile form
 │   ├── home_page.dart           # Greeting + category carousel
 │   ├── category_page.dart       # One generic page used by every category
-│   └── settings_page.dart       # Voice settings and profile editing
+│   ├── settings_page.dart       # Voice settings, photo cards and profile editing
+│   ├── manage_cards_page.dart   # Choose a category, see its cards, change photos
+│   └── edit_card_page.dart      # Add or edit a caregiver photo card
 ├── widgets/
 │   ├── picture_card.dart        # The big picture card with Yes / No buttons
+│   ├── card_image.dart          # Shows a bundled picture or a caregiver photo
 │   └── profile_form.dart        # Name / gender / age form (registration + settings)
 └── utils/
     ├── routes.dart              # Named route constants
@@ -142,7 +149,7 @@ test/                            # Unit and widget tests
 
 ## Adding new cards
 
-All cards are data in `lib/data/categories.dart`. You don't need a new page.
+Caregivers can add cards from inside the app (**Settings → Photo cards**). To add a built-in card for everyone, edit the data in `lib/data/categories.dart`. You don't need a new page.
 
 1. Put the image in `assets/images/`. Use lowercase file names with underscores and no spaces (for example `ice_cream.png`).
 2. Add a line to the category's list. Most categories build their sentences from a pattern, so a label and an image are enough:
@@ -160,7 +167,8 @@ To add a whole **new category**, add a `Category(...)` to `allCategories`. It ap
 ## Roadmap ideas
 
 - Translated card labels and sentences (the voice language can change, but card words are English)
-- Let caregivers add custom cards and photos from the device
+- Record a parent's own voice for a card
+- Parent alerts: send urgent cards to a parent's phone
 - Adjustable card size in settings
 - A sentence strip that builds sentences from several cards
 

@@ -76,8 +76,8 @@ void main() {
     });
 
     test('all other categories are always shown', () {
-      final boy = categoriesFor(
-          const UserProfile(name: 'A', age: 5, gender: 'male'));
+      final boy =
+          categoriesFor(const UserProfile(name: 'A', age: 5, gender: 'male'));
       expect(boy, hasLength(allCategories.length - 1));
     });
   });

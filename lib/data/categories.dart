@@ -4,8 +4,9 @@ import '../models/user_profile.dart';
 /// All categories and cards in the app.
 ///
 /// To add a card, add a line to a category below and put its image in
-/// `assets/images/`. To add a category, add a new [Category] to
-/// [allCategories].
+/// `assets/images/`. To add a category, add a new entry to [allCategories].
+/// Caregivers can also add their own photo cards in the app; those are merged
+/// in by `applyCustomCards` in `lib/services/custom_card_store.dart`.
 
 const _img = 'assets/images';
 
@@ -27,6 +28,28 @@ List<CardItem> _cards(
   ];
 }
 
+Category _category({
+  required String label,
+  required String title,
+  required String image,
+  required String yes,
+  required String no,
+  required String yesPrefix,
+  required String noPrefix,
+  required List<(String label, String image)> cards,
+}) {
+  return Category(
+    label: label,
+    title: title,
+    image: image,
+    yes: yes,
+    no: no,
+    yesPrefix: yesPrefix,
+    noPrefix: noPrefix,
+    items: _cards(yesPrefix, noPrefix, cards),
+  );
+}
+
 /// The Periods category is only shown to girls older than 10.
 bool showsPeriods(UserProfile profile) => profile.age > 10 && profile.isFemale;
 
@@ -37,6 +60,8 @@ final List<Category> allCategories = [
     image: '$_img/urgent.png',
     yes: 'I have Urgency',
     no: 'I have no Urgency',
+    yesPrefix: 'I have',
+    noPrefix: "I don't have",
     items: const [
       CardItem(
         label: 'Pee',
@@ -70,56 +95,64 @@ final List<Category> allCategories = [
       ),
     ],
   ),
-  Category(
+  _category(
     label: 'Food',
     title: 'Food',
     image: '$_img/food.png',
     yes: 'I want Food',
     no: "I don't want Food",
-    items: _cards('I want', "I don't want", [
+    yesPrefix: 'I want',
+    noPrefix: "I don't want",
+    cards: [
       ('Juice', 'juice.png'),
       ('Snacks', 'snacks.png'),
       ('Vegetables', 'vegetable.png'),
       ('Fruits', 'fruits.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Activity',
     title: 'Activity',
     image: '$_img/activity.png',
     yes: 'I want to do Activity',
     no: "I don't want to do Activity",
-    items: _cards('I want to', "I don't want to", [
+    yesPrefix: 'I want to',
+    noPrefix: "I don't want to",
+    cards: [
       ('Bath', 'bath.png'),
       ('Brush', 'brush.png'),
       ('Eat', 'eat.png'),
       ('Drink water', 'drink_water.png'),
       ('Play', 'play.png'),
       ('Sleep', 'sleep.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Family',
     title: 'Family',
     image: '$_img/family.png',
     yes: 'I want Family',
     no: "I don't want Family",
-    items: _cards('I want to be with my', "I don't want to be with my", [
+    yesPrefix: 'I want to be with my',
+    noPrefix: "I don't want to be with my",
+    cards: [
       ('Father', 'boyfather.png'),
       ('Mother', 'girlmother.png'),
       ('Grandmother', 'grandmother.png'),
       ('Grandfather', 'grandfather.png'),
       ('Brother', 'brother.png'),
       ('Sister', 'sister.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Places',
     title: 'Places',
     image: '$_img/places.png',
     yes: 'I want to go to Places',
     no: "I don't want to go to Places",
-    items: _cards('I want to go to', "I don't want to go to", [
+    yesPrefix: 'I want to go to',
+    noPrefix: "I don't want to go to",
+    cards: [
       ('Hospital', 'hospital.png'),
       ('School', 'school.png'),
       ('Station', 'station.png'),
@@ -128,91 +161,103 @@ final List<Category> allCategories = [
       ('Temple', 'temple.png'),
       ('Bank', 'bank.png'),
       ('Hotel', 'hotel.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Feelings',
     title: 'Feelings',
     image: '$_img/feelings.png',
     yes: 'I have Feelings',
     no: "I don't have Feelings",
-    items: _cards('I am', 'I am not', [
+    yesPrefix: 'I am',
+    noPrefix: 'I am not',
+    cards: [
       ('Happy', 'happy.png'),
       ('Sad', 'sad.png'),
       ('Angry', 'angry.png'),
       ('Disgusted', 'disgusted.png'),
       ('Excited', 'excited.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Rooms',
     title: 'Rooms',
     image: '$_img/rooms.png',
     yes: 'I want to go to Rooms',
     no: "I don't want to go to Rooms",
-    items: _cards('I want to go to', "I don't want to go to", [
+    yesPrefix: 'I want to go to',
+    noPrefix: "I don't want to go to",
+    cards: [
       ('Living room', 'livingroom.png'),
       ('Bedroom', 'bedroom.png'),
       ('Toilet', 'toilet.png'),
       ('Dining room', 'diningroom.png'),
       ('Bathroom', 'bathroom.png'),
       ('Kitchen', 'kitchen.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Colors',
     title: 'Colors',
     image: '$_img/colors.png',
     yes: 'I want Colors',
     no: "I don't want Colors",
-    items: _cards('I want', "I don't want", [
+    yesPrefix: 'I want',
+    noPrefix: "I don't want",
+    cards: [
       ('Red', 'red.png'),
       ('Blue', 'blue.png'),
       ('Yellow', 'yellow.png'),
       ('Green', 'green.png'),
       ('Orange', 'orange.png'),
       ('Pink', 'pink.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Vehicle',
     title: 'Vehicle',
     image: '$_img/vehicle.png',
     yes: 'I want to go in Vehicle',
     no: "I don't want to go in Vehicle",
-    items: _cards('I want to go in', "I don't want to go in", [
+    yesPrefix: 'I want to go in',
+    noPrefix: "I don't want to go in",
+    cards: [
       ('Bus', 'bus.png'),
       ('Van', 'van.png'),
       ('Bike', 'bike.png'),
       ('Cycle', 'cycle.png'),
       ('Train', 'train.png'),
       ('Metro', 'metro.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Sense',
     title: 'Senses',
     image: '$_img/senses.jpeg',
     yes: 'I want to Sense',
     no: "I don't want to Sense",
-    items: _cards('I want to', "I don't want to", [
+    yesPrefix: 'I want to',
+    noPrefix: "I don't want to",
+    cards: [
       ('Touch', 'touch.png'),
       ('Smell', 'smell.png'),
       ('Look', 'look.png'),
       ('Hear', 'hear.png'),
-    ]),
+    ],
   ),
-  Category(
+  _category(
     label: 'Helpers',
     title: 'Helpers',
     image: '$_img/communityhelpers.png',
     yes: 'I want Helpers',
     no: "I don't want Helpers",
-    items: _cards('I want', "I don't want", [
+    yesPrefix: 'I want',
+    noPrefix: "I don't want",
+    cards: [
       ('Teacher', 'teacher.png'),
       ('Doctor', 'doctor.png'),
       ('Police', 'police.png'),
-    ]),
+    ],
   ),
   const Category(
     label: 'Periods',
@@ -220,6 +265,8 @@ final List<Category> allCategories = [
     image: '$_img/periods.png',
     yes: 'I have Periods',
     no: "I don't have Periods",
+    yesPrefix: 'I need',
+    noPrefix: "I don't need",
     isVisibleFor: showsPeriods,
     items: [
       CardItem(

@@ -6,6 +6,7 @@ import 'package:lottie/lottie.dart';
 import '../data/categories.dart';
 import '../models/category.dart';
 import '../models/user_profile.dart';
+import '../services/custom_card_store.dart';
 import '../services/profile_store.dart';
 import '../services/speech_service.dart';
 import '../widgets/picture_card.dart';
@@ -83,8 +84,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = categoriesFor(_profile);
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -111,14 +110,22 @@ class _HomePageState extends State<HomePage> {
                 height: 300,
               ),
             )
-          : PageView.builder(
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
-                return PictureCard(
-                  item: category,
-                  onSpeak: _speaker.speak,
-                  onOpen: () => _openCategory(category),
+          : ListenableBuilder(
+              // Rebuild when the caregiver adds cards or photos.
+              listenable: CustomCardStore.instance,
+              builder: (context, _) {
+                final categories =
+                    CustomCardStore.instance.apply(categoriesFor(_profile));
+                return PageView.builder(
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+                    return PictureCard(
+                      item: category,
+                      onSpeak: _speaker.speak,
+                      onOpen: () => _openCategory(category),
+                    );
+                  },
                 );
               },
             ),

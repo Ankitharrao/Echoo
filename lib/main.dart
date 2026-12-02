@@ -7,6 +7,7 @@ import 'models/user_profile.dart';
 import 'pages/home_page.dart';
 import 'pages/registration.dart';
 import 'pages/welcome_page.dart';
+import 'services/custom_card_store.dart';
 import 'services/profile_store.dart';
 import 'services/speech_service.dart';
 import 'utils/routes.dart';
@@ -14,6 +15,7 @@ import 'utils/routes.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final profile = await ProfileStore.load();
+  await CustomCardStore.instance.load();
   // Load voice settings in the background so the first word is quick.
   unawaited(SpeechService.instance.init());
   runApp(VoiceBloomApp(initialProfile: profile));
