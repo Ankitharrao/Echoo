@@ -1,242 +1,127 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
-import 'package:voicebloom/pages/senses_page.dart';
-import 'package:voicebloom/pages/subcategories/colors_page.dart';
-import 'package:voicebloom/pages/subcategories/family_page.dart';
-import 'package:voicebloom/pages/subcategories/feelings_page.dart';
-import 'package:voicebloom/pages/subcategories/food_page.dart';
-import 'package:voicebloom/pages/subcategories/activity_page.dart';
-import 'package:voicebloom/pages/subcategories/helpers_page.dart';
-import 'package:voicebloom/pages/subcategories/periods_page.dart';
-import 'package:voicebloom/pages/subcategories/places_page.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:voicebloom/pages/subcategories/room_page.dart';
-import 'package:voicebloom/pages/subcategories/vehicle_page.dart';
+import 'package:lottie/lottie.dart';
 
-import '../main.dart';
-
+import '../data/categories.dart';
+import '../models/category.dart';
+import '../models/user_profile.dart';
+import '../services/profile_store.dart';
+import '../services/speech_service.dart';
+import '../widgets/picture_card.dart';
+import 'category_page.dart';
+import 'settings_page.dart';
+import 'welcome_page.dart';
 
 class HomePage extends StatefulWidget {
-  final String name;
-  final int age;
-  final String gender;
-  const HomePage({super.key,required this.name,required this.age,required  this.gender});
+  const HomePage({super.key, required this.profile, this.speaker});
 
+  final UserProfile profile;
 
-
+  /// Defaults to [SpeechService.instance]; tests pass a fake.
+  final Speaker? speaker;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  final FlutterTts flutterTts = FlutterTts();
-  final List<Map<String, String>> items = [];
+  late UserProfile _profile = widget.profile;
+  bool _showGreeting = true;
+  Timer? _helloTimer;
+  Timer? _greetingTimer;
+
+  Speaker get _speaker => widget.speaker ?? SpeechService.instance;
 
   @override
   void initState() {
     super.initState();
-
-    // Add common items
-    items.addAll([
-      {"images": "assets/images/food.png", "text": "Food"},
-      {"images": "assets/images/activity.png", "text": "Activity"},
-      {"images": "assets/images/family.png", "text": "Family"},
-      {"images": "assets/images/places.png", "text": "Places"},
-      {"images": "assets/images/feelings.png", "text": "Feelings"},
-      {"images": "assets/images/rooms.png", "text": "Room"},
-      {"images": "assets/images/colors.png", "text": "Colors"},
-      {"images": "assets/images/vehicle.png", "text": "Vehicle"},
-      {"images": "assets/images/senses.jpeg", "text": "Sense"},
-      {"images": "assets/images/communityhelpers.png", "text": "Helpers"},
-    ]);
-
-    // Conditionally add "Periods"
-    if (widget.age > 10 && widget.gender.toLowerCase() == 'female') {
-      items.add({"images": "assets/images/periods.png", "text": "Periods"});
-    }
-  }
-  String buildSentence(String category) {
-    if (category == "Places") {
-      return "I want to go to " + category;
-    } else if (category == "Rooms") {
-      return "I want to go to " + category;
-    }
-    else if (category == "Periods") {
-      return "I have " + category;
-    }
-    else if (category == "Activity") {
-      return "I want to do " + category;
-    }
-    else if (category == "Feelings") {
-      return "I have " + category;
-    }
-    else if (category == "Sense") {
-      return "I want to " + category;
-    }
-    else if (category == "Vehicle") {
-      return "I want to go in " + category;
-    }else {
-      return "I want " + category;
-    }
-  }
-  String buildNegativeSentence(String category) {
-    if (category == "Places") {
-      return "I don't want to go to " + category;
-    } else if (category == "Rooms") {
-      return "I don't want to go to " + category;
-    } else if (category == "Periods") {
-      return "I don't have " + category;
-    } else if (category == "Activity") {
-      return "I don't want to do " + category;
-    } else if (category == "Feelings") {
-      return "I don't have " + category;
-    } else if (category == "Sense") {
-      return "I don't want to " + category;
-    } else if (category == "Vehicle") {
-      return "I don't want to go in " + category;
-    } else {
-      return "I don't want " + category;
-    }
+    _helloTimer = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) _speaker.speak('Hello ${_profile.name}');
+    });
+    _greetingTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) setState(() => _showGreeting = false);
+    });
   }
 
-
-
-
-
-  Future<void> _speak(String text) async{
-    await flutterTts.stop();
-    await flutterTts.setLanguage("en-IN");
-    await flutterTts.setPitch(1.0);
-    await flutterTts.setSpeechRate(0.5);
-    await flutterTts.speak(text);
+  @override
+  void dispose() {
+    _helloTimer?.cancel();
+    _greetingTimer?.cancel();
+    super.dispose();
   }
-  void _navigateToCategory(String category) {
-    Widget page;
-    switch (category) {
-      case "Food":
-        page = const FoodPage();
-        break;
-      case "Activity":
-        page = const ActivityPage();
-        break;
-      case "Family":
-        page = const FamilyPage();
-        break;
-      case "Places":
-        page = const PlacesPage();
-        break;
-      case "Room":
-        page = const RoomPage();
-        break;
-      case "Vehicle":
-        page = const VehiclePage();
-        break;
-      case "Sense":
-        page = const SensesPage();
-        break;
-      case "Helpers":
-        page = const HelpersPage();
-        break;
-      case "Colors":
-        page = const ColorsPage();
-        break;
-      case "Periods":
-        page = const PeriodsPage();
-        break;
-      case "Feelings":
-        page = const FeelingsPage();
-        break;
-      default:
-        page = Scaffold(body: Center(child: Text("Page not found")));
-    }
 
+  void _openCategory(Category category) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => page,
+        builder: (_) =>
+            CategoryPage(category: category, speaker: widget.speaker),
       ),
     );
   }
-  Future<void> logoutUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear(); // clear saved name/age/gender
 
-    // Go back to start and rebuild app
+  Future<void> _openSettings() async {
+    final updated = await Navigator.push<UserProfile>(
+      context,
+      MaterialPageRoute(builder: (_) => SettingsPage(profile: _profile)),
+    );
+    if (updated != null && mounted) {
+      setState(() => _profile = updated);
+    }
+  }
+
+  Future<void> _logout() async {
+    await ProfileStore.clear();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => MyAppStarter()),
-          (route) => false, // remove all previous routes
+      MaterialPageRoute(builder: (_) => const WelcomePage()),
+      (route) => false,
     );
   }
+
   @override
   Widget build(BuildContext context) {
-    //final String name;
-
-
-
+    final categories = categoriesFor(_profile);
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text("Hello " + widget.name),
+        title: Text('Hello ${_profile.name}'),
         backgroundColor: Colors.blue,
         actions: [
           IconButton(
-            icon: Icon(Icons.logout),
-            onPressed: logoutUser,
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: _openSettings,
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            onPressed: _logout,
           ),
         ],
       ),
-      body: PageView.builder(
-          itemCount: items.length,
-          itemBuilder: (context,index){
-            final item=items[index];
-            return GestureDetector(
-              onTap: ()=> _speak(item["text"]!),
-              onVerticalDragEnd: (details){
-                if(details.primaryVelocity!<0){
-                  _navigateToCategory(item["text"]!);
-                }
-              },
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(item["images"]!,height: 400,),
-                    SizedBox(height: 40.0,),
-                    Text(item["text"]!,style: TextStyle(fontSize: 28,fontWeight:FontWeight.bold ),),
-                    SizedBox(height: 40.0,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-
-                      children: [
-
-                        ElevatedButton.icon(onPressed: ()=>_speak(buildSentence(item["text"]!)), icon: Icon(Icons.check,size:32),label:Text("yes",style: TextStyle(fontSize: 22,fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.green,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            padding: const EdgeInsets.symmetric(horizontal:28,vertical:15))),
-                        SizedBox(width: 40.0,),
-
-                        ElevatedButton.icon(onPressed: ()=>_speak(buildNegativeSentence(item["text"]!)), icon: Icon(Icons.do_not_disturb_alt_outlined,size: 32,),label:Text("no",style: TextStyle(fontSize: 22,fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red,shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            padding: const EdgeInsets.symmetric(horizontal:28,vertical:15))),
-                      ],
-                    ),
-
-
-                  ],
-
-                ),
+      body: _showGreeting
+          ? Center(
+              child: Lottie.asset(
+                'assets/lottie/hianimation.json',
+                width: 300,
+                height: 300,
               ),
-
-            );
-
-
-      }
-      ),
-
+            )
+          : PageView.builder(
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                return PictureCard(
+                  item: category,
+                  onSpeak: _speaker.speak,
+                  onOpen: () => _openCategory(category),
+                );
+              },
+            ),
     );
   }
 }
-

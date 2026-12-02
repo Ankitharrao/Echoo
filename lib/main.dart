@@ -1,82 +1,50 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:voicebloom/pages/home_page.dart';
-import 'package:voicebloom/pages/registration.dart';
-import 'package:voicebloom/pages/welcome_page.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:voicebloom/utils/routes.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
+import 'models/user_profile.dart';
+import 'pages/home_page.dart';
+import 'pages/registration.dart';
+import 'pages/welcome_page.dart';
+import 'services/profile_store.dart';
+import 'services/speech_service.dart';
+import 'utils/routes.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(MyAppStarter());
-}
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MyAppStarter();
-  }
+  final profile = await ProfileStore.load();
+  // Load voice settings in the background so the first word is quick.
+  unawaited(SpeechService.instance.init());
+  runApp(VoiceBloomApp(initialProfile: profile));
 }
 
+class VoiceBloomApp extends StatelessWidget {
+  const VoiceBloomApp({super.key, this.initialProfile});
 
-class MyAppStarter extends StatefulWidget {
-  @override
-  State<MyAppStarter> createState() => _MyAppStarterState();
-}
-
-class _MyAppStarterState extends State<MyAppStarter> {
-  String? name;
-  int? age;
-  String? gender;
-  bool isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    loadData();
-  }
-
-  Future<void> loadData() async {
-    final prefs = await SharedPreferences.getInstance();
-    name = prefs.getString("name");
-    age = prefs.getInt("age");
-    gender = prefs.getString("gender");
-
-    setState(() {
-      isLoading = false;
-    });
-  }
+  /// The saved profile, or `null` if the child hasn't registered yet.
+  final UserProfile? initialProfile;
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading) {
-      return const MaterialApp(
-        home: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-      );
-    }
+    final profile = initialProfile;
 
     return MaterialApp(
+      title: 'VoiceBloom',
       themeMode: ThemeMode.light,
       darkTheme: ThemeData(brightness: Brightness.dark),
       theme: ThemeData(
         primarySwatch: Colors.deepPurple,
         fontFamily: GoogleFonts.lato().fontFamily,
       ),
-      home: (name != null && age != null && gender != null)
-          ? HomePage(name: name!, age: age!, gender: gender!)
-          : const WelcomePage(), // go to WelcomePage first if no prefs
+      // Skip the welcome and registration screens once a profile is saved.
+      home: profile != null ? HomePage(profile: profile) : const WelcomePage(),
       routes: {
-        "/registration": (context) => const Registration(),
-        MyRoutes.homeRoute: (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-          as Map<String, dynamic>;
-          return HomePage(
-            name: args['name'],
-            age: args['age'],
-            gender: args['gender'],
-          );
-        },
+        MyRoutes.loginRoute: (context) => const Registration(),
+        MyRoutes.homeRoute: (context) => HomePage(
+              profile:
+                  ModalRoute.of(context)!.settings.arguments as UserProfile,
+            ),
       },
     );
   }
